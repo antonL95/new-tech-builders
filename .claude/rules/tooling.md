@@ -8,7 +8,7 @@ description: Laravel Boost MCP tools
 
 ## Artisan
 
-- Use the `list-artisan-commands` tool when you need to call an Artisan command to double-check the available parameters.
+- Run `bin/dev artisan list` to find an Artisan command and `bin/dev artisan <command> --help` to check its parameters.
 
 ## URLs
 
