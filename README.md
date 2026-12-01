@@ -2,11 +2,11 @@
 
 ## Local development
 
-The local stack runs in Docker on OrbStack. No PHP, Composer, Bun or Node runs on the Mac: every install, build and test runs inside a container. Secrets never touch the disk. `bin/dev` reads them from Bitwarden Secrets Manager and hands them only to `php`. Every other container and every one off Composer or Bun run gets no secrets.
+The local stack runs in Docker. No PHP, Composer, Bun or Node runs on the Mac: every install, build and test runs inside a container. Secrets never touch the disk. `bin/dev` reads them from Bitwarden Secrets Manager and hands them only to `php`. Every other container and every one off Composer or Bun run gets no secrets.
 
 ### One time setup
 
-1. Install [OrbStack](https://orbstack.dev/) and the Bitwarden Secrets Manager CLI `bws` from the [Bitwarden SDK releases](https://github.com/bitwarden/sdk-sm/releases).
+1. Set up `antonL95/devstack` next to this checkout as its readme describes, including any setup your Docker runtime needs. Install the Bitwarden Secrets Manager CLI `bws` from the [Bitwarden SDK releases](https://github.com/bitwarden/sdk-sm/releases).
 2. Store the machine account access token in the macOS Keychain, once per Mac (the command prompts for it): `security add-generic-password -a "$USER" -s bws-dev -w`.
 3. Create `.dev.local` in the project root (it is gitignored) with the id of the Bitwarden project that holds the dev secrets: `echo 'BWS_PROJECT_ID=<project id>' > .dev.local`.
 4. The Bitwarden project is shared by several applications, so this application's secrets carry the `NEW_TECH_BUILDERS_` prefix, which `bin/dev` removes before the stack starts: `NEW_TECH_BUILDERS_APP_KEY`.
@@ -19,7 +19,7 @@ The local stack runs in Docker on OrbStack. No PHP, Composer, Bun or Node runs o
    bin/dev artisan migrate
    ```
 
-The stack serves the application at https://new-tech-builders.orb.local and Vite at https://vite.new-tech-builders.orb.local. OrbStack issues trusted certificates for these names on the Mac and inside the containers.
+The stack serves the application at https://new-tech-builders.test and Vite at https://vite.new-tech-builders.test. The devstack router serves these names with certificates from its local CA, which the containers trust through the `devstack-ca` volume at `/etc/devstack`.
 
 ### Daily commands
 
@@ -46,7 +46,7 @@ To add a secret, create it in Bitwarden with the `NEW_TECH_BUILDERS_` prefix, ad
 
 ### Worktrees
 
-Every git worktree gets its own stack named after its folder, served at `https://new-tech-builders-<folder>.orb.local`. Inside a new worktree run `bin/dev worktree:init` (it copies `.env` with the worktree's URLs and `.dev.local`), then the install commands above. `bin/dev worktree:list` shows the stacks, `bin/dev worktree:remove <name> [--force]` deletes a worktree together with its containers and volumes (it keeps the branch and refuses uncommitted changes without `--force`), and `bin/dev worktree:prune` deletes stacks whose worktree was removed some other way.
+Every git worktree gets its own stack named after its folder, served at `https://new-tech-builders-<folder>.test`. Inside a new worktree run `bin/dev worktree:init` (it copies `.env` with the worktree's URLs and `.dev.local`), then the install commands above. `bin/dev worktree:list` shows the stacks, `bin/dev worktree:remove <name> [--force]` deletes a worktree together with its containers and volumes (it keeps the branch and refuses uncommitted changes without `--force`), and `bin/dev worktree:prune` deletes stacks whose worktree was removed some other way.
 
 ### Files the containers cannot change
 

@@ -1,10 +1,10 @@
 ---
-description: Local development runs in Docker on OrbStack through bin/dev
+description: Local development runs in Docker through bin/dev
 ---
 
 # Local development environment
 
-The application runs in Docker on OrbStack. `bin/dev` starts the stack and runs every PHP, Composer and Bun command inside a container. Nothing runs on the Mac directly, and no secret ever touches the disk.
+The application runs in Docker. `bin/dev` starts the stack and runs every PHP, Composer and Bun command inside a container. Nothing runs on the Mac directly, and no secret ever touches the disk.
 
 ## Never run project tooling on the host
 
@@ -21,7 +21,7 @@ Never run `php`, `composer`, `bun`, `bunx`, `npm`, `npx`, `pnpm` or `node` on th
 
 ## The running stack
 
-- The app is served at https://new-tech-builders.orb.local, Vite at https://vite.new-tech-builders.orb.local. A worktree has its own stack at `https://new-tech-builders-<folder>.orb.local`. Use the Boost `get-absolute-url` tool for links.
+- The app is served at https://new-tech-builders.test, Vite at https://vite.new-tech-builders.test. A worktree has its own stack at `https://new-tech-builders-<folder>.test`. The devstack router serves these names with certificates from its local CA, which the containers trust through the `devstack-ca` volume at `/etc/devstack`. Use the Boost `get-absolute-url` tool for links.
 - Never start a server. If the site does not answer, the stack is down: ask the user, or run `bin/dev up`.
 - Code changes apply without restarts: Octane watches PHP files and Vite serves HMR. If a frontend change does not show, check the stack with `bin/dev compose ps` before building anything.
 - `bin/dev composer`, `bin/dev bun` and `bin/dev tools` get no application secrets. Never try to pass secrets to them or write secrets to a file.

@@ -25,10 +25,12 @@ x-project-volumes: &project-volumes
   - &ro-docker ./docker:/var/www/html/docker:ro
   - &ro-compose-dev-yaml ./compose.dev.yaml:/var/www/html/compose.dev.yaml:ro
   - &ro-dockerfile ./Dockerfile:/var/www/html/Dockerfile:ro
+  - &devstack-ca devstack-ca:/etc/devstack:ro
 
 x-dev-php-env: &dev-php-env
   APP_SERVICES_CACHE: /tmp/laravel-services.php
   PHP_MEMORY_LIMIT: 512M
+  PHP_INI_SCAN_DIR: ':/etc/devstack/php'
   PHP_OPCACHE_VALIDATE_TIMESTAMPS: 1
   PHP_OPCACHE_REVALIDATE_FREQ: 0
 
@@ -38,6 +40,11 @@ x-app-secrets: &app-secrets
 x-php-app: &php-app
   <<: [*php-image, *hardening]
   volumes: *project-volumes
+  networks: &shared-networks
+    - default
+    - devstack
+  dns: &devstack-dns
+    - 10.231.0.53
   environment:
     <<: [*app-secrets, *dev-php-env]
 
@@ -55,8 +62,8 @@ services:
         '--watch',
       ]
     labels:
-      dev.orbstack.domains: ${COMPOSE_PROJECT_NAME:-new-tech-builders}.orb.local
-      dev.orbstack.http-port: 8080
+      dev.domains: ${COMPOSE_PROJECT_NAME:-new-tech-builders}.test
+      dev.http-port: 8080
     healthcheck:
       test: ['CMD', 'curl', '--fail', '--silent', '--output', '/dev/null', 'http://127.0.0.1:8080/up']
       interval: 5s
@@ -70,7 +77,8 @@ services:
     command: ['bun', '--bun', 'run', 'dev']
     environment:
       DEV_VITE_CONTAINER: '1'
-      DEV_VITE_ORIGIN: https://vite.${COMPOSE_PROJECT_NAME:-new-tech-builders}.orb.local
+      DEV_VITE_ORIGIN: https://vite.${COMPOSE_PROJECT_NAME:-new-tech-builders}.test
+      NODE_EXTRA_CA_CERTS: /etc/devstack/root.crt
     volumes:
       - *project
       - *ro-git
@@ -87,10 +95,13 @@ services:
       - *ro-docker
       - *ro-compose-dev-yaml
       - *ro-dockerfile
+      - *devstack-ca
       - node_modules:/var/www/html/node_modules
     labels:
-      dev.orbstack.domains: vite.${COMPOSE_PROJECT_NAME:-new-tech-builders}.orb.local
-      dev.orbstack.http-port: 5173
+      dev.domains: vite.${COMPOSE_PROJECT_NAME:-new-tech-builders}.test
+      dev.http-port: 5173
+    networks: *shared-networks
+    dns: *devstack-dns
     <<: *hardening
     cap_drop:
       - ALL
@@ -98,8 +109,8 @@ services:
   tools:
     build:
       context: docker/dev
-    image: devstack-tools:4
-    command: ['bash', 'docker/dev/with-orbstack-ca.sh', 'sleep', 'infinity']
+    image: new-tech-builders-tools:4
+    command: ['sleep', 'infinity']
     init: true
     healthcheck:
       disable: true
@@ -119,6 +130,7 @@ services:
       - *ro-docker
       - *ro-compose-dev-yaml
       - *ro-dockerfile
+      - *devstack-ca
       - ${DEV_GIT_COMMON_DIR:-./.git}:${DEV_GIT_COMMON_DIR:-/mnt/main-git}:ro
       - node_modules:/var/www/html/node_modules
       - composer-cache:/composer/cache
@@ -131,6 +143,10 @@ services:
       PHP_MEMORY_LIMIT: '-1'
       APP_SERVICES_CACHE: /tmp/laravel-services.php
       COMPOSER_PROCESS_TIMEOUT: '0'
+      PHP_INI_SCAN_DIR: ':/etc/devstack/php'
+      NODE_EXTRA_CA_CERTS: /etc/devstack/root.crt
+    networks: *shared-networks
+    dns: *devstack-dns
     <<: *hardening
 
 volumes:
@@ -141,3 +157,9 @@ volumes:
   pest-cache:
   rector-cache:
   phpstan-cache:
+  devstack-ca:
+    external: true
+
+networks:
+  devstack:
+    external: true

@@ -7,7 +7,7 @@ ARG PLAYWRIGHT_VERSION=1.64.1
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN install-php-extensions intl bcmath gd gmp pcov sockets
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git procps libnss3-tools jq ghostscript postgresql-common \
+ && apt-get install -y --no-install-recommends git procps jq ghostscript postgresql-common \
  && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
  && apt-get install -y --no-install-recommends postgresql-client-18 \
  && rm -rf /var/lib/apt/lists/*
