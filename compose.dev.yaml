@@ -109,7 +109,7 @@ services:
   tools:
     build:
       context: docker/dev
-    image: devstack-tools:4
+    image: new-tech-builders-tools:4
     command: ['sleep', 'infinity']
     init: true
     healthcheck:
