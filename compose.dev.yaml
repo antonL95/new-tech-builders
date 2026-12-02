@@ -22,7 +22,6 @@ x-project-volumes: &project-volumes
   - &ro-opencode-json ./opencode.json:/var/www/html/opencode.json:ro
   - &ro-idea ./.idea:/var/www/html/.idea:ro
   - &ro-bin ./bin:/var/www/html/bin:ro
-  - &ro-docker ./docker:/var/www/html/docker:ro
   - &ro-compose-dev-yaml ./compose.dev.yaml:/var/www/html/compose.dev.yaml:ro
   - &ro-dockerfile ./Dockerfile:/var/www/html/Dockerfile:ro
   - &devstack-ca devstack-ca:/etc/devstack:ro
@@ -34,8 +33,7 @@ x-dev-php-env: &dev-php-env
   PHP_OPCACHE_VALIDATE_TIMESTAMPS: 1
   PHP_OPCACHE_REVALIDATE_FREQ: 0
 
-x-app-secrets: &app-secrets
-  APP_KEY:
+x-app-secrets: &app-secrets {}
 
 x-php-app: &php-app
   <<: [*php-image, *hardening]
@@ -92,11 +90,12 @@ services:
       - *ro-opencode-json
       - *ro-idea
       - *ro-bin
-      - *ro-docker
       - *ro-compose-dev-yaml
       - *ro-dockerfile
       - *devstack-ca
-      - node_modules:/var/www/html/node_modules
+      - node_modules:/var/www/html/node_modules:ro
+      - vite-cache:/var/www/html/node_modules/.vite
+      - vite-temp:/var/www/html/node_modules/.vite-temp
     labels:
       dev.domains: vite.${COMPOSE_PROJECT_NAME:-new-tech-builders}.test
       dev.http-port: 5173
@@ -106,10 +105,36 @@ services:
     cap_drop:
       - ALL
 
+  bun-install:
+    image: oven/bun:1.4.4-slim
+    profiles: ['install']
+    working_dir: /var/www/html
+    environment:
+      BUN_INSTALL_CACHE_DIR: /bun-cache
+    volumes:
+      - *project
+      - *ro-git
+      - *ro-claude
+      - *ro-agents
+      - *ro-codex
+      - *ro-github
+      - *ro-agents-md
+      - *ro-claude-md
+      - *ro-mcp-json
+      - *ro-opencode-json
+      - *ro-idea
+      - *ro-bin
+      - *ro-compose-dev-yaml
+      - *ro-dockerfile
+      - node_modules:/var/www/html/node_modules
+      - bun-cache:/bun-cache
+    <<: *hardening
+    cap_drop:
+      - ALL
+
   tools:
-    build:
-      context: docker/dev
-    image: new-tech-builders-tools:4
+    image: ${DEV_TOOLS_IMAGE:-devstack-php-tools}
+    pull_policy: never
     command: ['sleep', 'infinity']
     init: true
     healthcheck:
@@ -127,12 +152,11 @@ services:
       - *ro-opencode-json
       - *ro-idea
       - *ro-bin
-      - *ro-docker
       - *ro-compose-dev-yaml
       - *ro-dockerfile
       - *devstack-ca
       - ${DEV_GIT_COMMON_DIR:-./.git}:${DEV_GIT_COMMON_DIR:-/mnt/main-git}:ro
-      - node_modules:/var/www/html/node_modules
+      - node_modules:/var/www/html/node_modules:ro
       - composer-cache:/composer/cache
       - pest-cache:/var/www/.pest
       - rector-cache:/tmp/rector_cached_files
@@ -151,8 +175,15 @@ services:
 
 volumes:
   node_modules:
+    name: ${DEV_NODE_MODULES:-new-tech-builders-node-modules}
+    external: true
+  vite-cache:
+  vite-temp:
   composer-cache:
-    name: new-tech-builders-composer-cache
+    name: devstack-composer-cache
+    external: true
+  bun-cache:
+    name: devstack-bun-cache
     external: true
   pest-cache:
   rector-cache:
