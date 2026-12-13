@@ -6,7 +6,7 @@ globs:
 
 # Laravel 13
 
-- CRITICAL: ALWAYS use `search-docs` tool for version-specific Laravel documentation and updated code examples.
+- Use `search-docs` for version-specific Laravel documentation before non-trivial changes.
 - Since Laravel 11, Laravel has a new streamlined file structure which this project uses.
 - Laravel 13 requires PHP 8.3 or higher.
 

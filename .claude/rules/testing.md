@@ -9,8 +9,8 @@ globs:
 - This project uses Pest for testing. Create tests: `php artisan make:test --pest {name}`.
 - Run tests: `php artisan test --compact` or filter: `php artisan test --compact --filter=testName`.
 - Do NOT delete tests without approval.
-- CRITICAL: ALWAYS use `search-docs` tool for version-specific Pest documentation and updated code examples.
-- IMPORTANT: Activate `pest-testing` every time you're working with a Pest or testing-related task.
+- Use `search-docs` for version-specific Pest documentation before non-trivial changes.
+- Activate the `pest-testing` skill when working on tests.
 
 ## Test Data & Factories
 
